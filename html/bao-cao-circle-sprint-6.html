@@ -1,0 +1,225 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Báo cáo Sprint 6 + tuần 23–27/11</title>
+<style>
+  :root{
+    --page:#f4f4f1; --surface:#fcfcfb; --ink:#0b0b0b; --ink-2:#52514e; --muted:#898781;
+    --grid:#e1e0d9; --axis:#c3c2b7; --border:rgba(11,11,11,.10);
+    --s1:#2a78d6; --s2:#eb6834; --s3:#1baf7a; --s4:#eda100; --s5:#e87ba4;
+    --good:#0ca30c; --warn:#fab219; --serious:#ec835a; --crit:#d03b3b;
+    --good-text:#006300; --warn-text:#8a5a00; --crit-text:#a62828;
+    --r:14px;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;background:var(--page);color:var(--ink);font:15px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+  .wrap{max-width:1180px;margin:0 auto;padding:28px 20px 60px}
+  header{display:flex;flex-wrap:wrap;gap:16px;align-items:flex-end;justify-content:space-between;margin-bottom:22px}
+  h1{font-size:28px;margin:0 0 4px;letter-spacing:-.01em}
+  .sub{color:var(--ink-2);font-size:14px}
+  .pill{display:inline-flex;align-items:center;gap:6px;padding:4px 10px;border-radius:999px;font-size:12.5px;font-weight:600;border:1px solid var(--border);background:var(--surface);white-space:nowrap}
+  .pill.good{color:var(--good-text);background:#eaf7ea;border-color:#bfe4bf}
+  .pill.warn{color:var(--warn-text);background:#fff6df;border-color:#f3dc9a}
+  .pill.crit{color:var(--crit-text);background:#fdecec;border-color:#f1b9b9}
+  h2{font-size:17px;margin:34px 0 12px;display:flex;align-items:center;gap:10px}
+  h2 .n{display:inline-grid;place-items:center;width:24px;height:24px;border-radius:7px;background:var(--ink);color:#fff;font-size:12px}
+  .grid{display:grid;gap:14px}
+  .g4{grid-template-columns:repeat(4,1fr)} .g3{grid-template-columns:repeat(3,1fr)} .g2{grid-template-columns:repeat(2,1fr)}
+  @media(max-width:900px){.g4{grid-template-columns:repeat(2,1fr)} .g3,.g2{grid-template-columns:1fr}}
+  @media(max-width:520px){.g4{grid-template-columns:1fr}}
+  .card{background:var(--surface);border:1px solid var(--border);border-radius:var(--r);padding:18px 20px}
+  .card h3{margin:0 0 2px;font-size:14.5px}
+  .card .hint{color:var(--muted);font-size:12.5px;margin-bottom:12px}
+  .tile .v{font-size:34px;font-weight:700;line-height:1.1;margin-top:6px}
+  .tile .l{color:var(--ink-2);font-size:13px}
+  .tile .d{font-size:12.5px;margin-top:6px;color:var(--ink-2)}
+  .tldr{border-left:4px solid var(--s1)}
+  .tldr p{margin:6px 0}
+  ul.clean{margin:8px 0 0;padding-left:18px} ul.clean li{margin:6px 0}
+  .legend{display:flex;flex-wrap:wrap;gap:12px;font-size:12.5px;color:var(--ink-2);margin-top:8px}
+  .legend i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:6px;vertical-align:-1px}
+  svg{display:block;width:100%;height:auto;font-family:inherit}
+  svg text{fill:var(--ink-2);font-size:12px}
+  svg .ax{stroke:var(--axis)} svg .gl{stroke:var(--grid)}
+  svg .lbl{fill:var(--ink);font-weight:600}
+  svg .mut{fill:var(--muted);font-size:11px}
+  table{width:100%;border-collapse:collapse;font-size:13.5px}
+  th,td{padding:9px 10px;text-align:left;border-bottom:1px solid var(--grid);vertical-align:top}
+  th{color:var(--muted);font-weight:600;font-size:12px;text-transform:uppercase;letter-spacing:.04em}
+  td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
+  .dot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:7px;vertical-align:0}
+  .bar{height:8px;background:var(--grid);border-radius:4px;overflow:hidden}
+  .bar b{display:block;height:100%;border-radius:4px}
+  .tip{position:fixed;pointer-events:none;background:#1a1a19;color:#f0efec;font-size:12.5px;padding:7px 10px;border-radius:8px;opacity:0;transition:opacity .12s;z-index:9;max-width:260px}
+  .risk{display:flex;gap:12px;align-items:flex-start;padding:12px 0;border-bottom:1px solid var(--grid)} .risk:last-child{border-bottom:0}
+  .risk .ico{width:30px;height:30px;border-radius:9px;display:grid;place-items:center;flex:none;font-weight:700;font-size:14px}
+  .risk .t{font-weight:600} .risk .m{color:var(--ink-2);font-size:13.5px}
+  footer{margin-top:40px;color:var(--muted);font-size:12.5px;border-top:1px solid var(--grid);padding-top:14px}
+  .small{font-size:12.5px;color:var(--muted)}
+
+  /* --- Tính năng theo dự án (khuôn báo cáo tháng 10) --- */
+  .tag{display:inline-flex;align-items:center;gap:5px;font-size:11.5px;font-weight:800;padding:3px 11px;border-radius:20px;white-space:nowrap}
+  .t-rel{background:#d1fae5;color:#047857} .t-dev{background:#dbeafe;color:#1d4ed8}
+  .t-sign{background:#ede9fe;color:#6d28d9} .t-pend{background:#f1f0ec;color:#6b6a65} .t-todo{background:#fef3c7;color:#b45309}
+  .proj{margin-bottom:22px}
+  .proj-head{display:flex;align-items:center;gap:14px;background:var(--surface);border:1px solid var(--border);border-radius:var(--r);padding:16px 20px;margin-bottom:10px}
+  .proj-head .ico{width:46px;height:46px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:22px;flex-shrink:0}
+  .proj-head .info{flex:1;min-width:0}
+  .proj-head .name{font-size:18px;font-weight:800;letter-spacing:-.3px}
+  .proj-head .st{font-size:13px;color:var(--ink-2);margin-top:2px}
+  .ftbl{width:100%;border-collapse:collapse;background:var(--surface);border:1px solid var(--border);border-radius:12px;overflow:hidden}
+  .ftbl thead th{background:#f1f0ec;color:var(--ink-2);padding:9px 12px 7px}
+  .ftbl tbody td{padding:9px 12px;border-bottom:1px solid var(--grid);font-size:13.5px;color:var(--ink-2)}
+  .ftbl tbody tr:last-child td{border-bottom:none}
+  .ftbl td.num{font-weight:800;color:#2a78d6;width:28px;text-align:left}
+  .ftbl td.ft b{color:var(--ink)}
+  .ftbl td.tagc{width:180px;text-align:right}
+  .ftbl tr.todo-h td{background:#fffbeb;font-weight:700;color:#b45309;font-size:12px;letter-spacing:.04em;text-transform:uppercase}
+  .ftbl tr.todo td.num{color:#b45309}
+  .legend-tags{display:flex;flex-wrap:wrap;gap:14px;align-items:center;font-size:13px;color:var(--ink-2);margin:4px 0 14px}
+  .t-appr{background:#cffafe;color:#0e7490} .t-test{background:#ccfbf1;color:#0f766e} .t-wip{background:#ffedd5;color:#c2410c} .t-ready{background:#e0e7ff;color:#4338ca}
+</style>
+</head>
+<body>
+<div class="tip" id="tip"></div>
+<div class="wrap">
+
+<header>
+  <div>
+    <h1>Báo cáo tiến độ · Sprint 6 + tuần 23–27/11</h1>
+    <div class="sub">Team Technology · 3 tuần 09/11 – 27/11/2026 (Circle Sprint 6 và tuần hiện tại) · 3 dự án: NeoX|CNV, Sapo|Haravan, Affiliate (TECH TEAM) · Cập nhật 27/11/2026</div>
+  </div>
+  <div style="display:flex;gap:8px;flex-wrap:wrap">
+    <span class="pill good">● Sapo đã release production</span>
+    <span class="pill good">● 3 task Affiliate sẵn sàng deploy</span>
+    <span class="pill warn">● 4 task chờ bên ngoài</span>
+    <span class="pill">11 task · 4 người</span>
+  </div>
+</header>
+
+<h2><span class="n">1</span>Chỉ số chính</h2>
+<div class="grid g4">
+  <div class="card tile"><div class="l">Hoàn thành</div><div class="v" style="color:var(--good-text)">2<span style="font-size:18px;color:var(--muted)"> /11</span></div><div class="d">Sapo release · danh sách hoa hồng trả thưởng</div></div>
+  <div class="card tile"><div class="l">Khối lượng hoàn thành (ước tính)</div><div class="v">82%</div><div class="d">Ước tính theo trạng thái 11 task</div></div>
+  <div class="card tile"><div class="l">Sẵn sàng deploy</div><div class="v" style="color:#4338ca">3 task</div><div class="d">Affiliate: đối soát &amp; rút tiền (đã test, đã truyền thông) · hạ gói</div></div>
+  <div class="card tile"><div class="l">Chờ bước ngoài đội</div><div class="v" style="color:var(--warn-text)">4 task</div><div class="d">3 NeoX chờ ký HĐ · Haravan chờ lên kho ứng dụng</div></div>
+</div>
+
+<h2><span class="n">2</span>Tổng quan tiến độ</h2>
+<div class="grid g2">
+  <div class="card"><h3>Trạng thái task toàn kỳ</h3><div class="hint">11 task trong 3 tuần 09/11 – 27/11</div><div id="c-donut"></div></div>
+  <div class="card"><h3>% hoàn thành theo dự án</h3><div class="hint">Trọng số theo trạng thái từng task</div><div id="c-proj-pct"></div></div>
+</div>
+<div class="card" style="margin-top:14px"><h3>Số task theo dự án &amp; trạng thái</h3><div class="hint">Hoàn thành · Chờ đối tác · Đã test chờ deploy · Dev done · Chờ ký hợp đồng · Đang test · Đang làm</div><div id="c-proj-stack"></div></div>
+
+<h2><span class="n">3</span>Tính năng &amp; trạng thái theo dự án</h2>
+<div class="legend-tags">
+  <span><span class="tag t-rel">✅ Release</span> đang chạy production</span>
+  <span><span class="tag t-ready">🚀 Chờ deploy</span> đã dev &amp; test xong</span>
+  <span><span class="tag t-dev">🛠 Dev done</span> đã code xong, chờ deploy</span>
+  <span><span class="tag t-appr">⏳ Chờ đối tác</span> phụ thuộc nền tảng bên ngoài</span>
+  <span><span class="tag t-sign">📝 Chờ ký hợp đồng</span> xong kỹ thuật, chờ thủ tục</span>
+  <span><span class="tag t-test">🧪 Đang test</span> đang kiểm thử</span>
+  <span><span class="tag t-wip">🔧 Đang làm</span> đang phát triển</span>
+</div>
+  <div class="proj">
+    <div class="proj-head"><div class="ico" style="background:#d1fae5">🤝</div><div class="info"><div class="name">Affiliate — Rà soát tính năng &amp; mở rộng cho mọi shop</div><div class="st"><b>Đối soát &amp; rút tiền</b> đã dev, test xong và đã truyền thông ảnh hưởng tới shop — sẵn sàng deploy cho toàn bộ shop</div></div><span class="tag t-ready">🚀 Chờ deploy</span></div>
+    <table class="ftbl"><thead><tr><th>#</th><th>Tính năng</th><th style="text-align:right">Trạng thái</th></tr></thead><tbody>
+      <tr><td class="num">1</td><td class="ft"><b>Sửa lỗi đối soát &amp; rút tiền</b> — đối soát tự động trừ đúng tiền đã rút, đơn đã đối soát tay không bị đối soát lại, lưu tuỳ chọn tạo đúng lệnh rút tự động, báo thất bại khi số dư không đủ, xem nhật ký đối soát</td><td class="tagc"><span class="tag t-ready">🚀 Chờ deploy</span></td></tr>
+      <tr><td class="num">2</td><td class="ft"><b>Màn đối soát dùng được cho mọi shop</b> (trước đây chỉ mở cho 3 shop) — đã truyền thông các ảnh hưởng tới shop</td><td class="tagc"><span class="tag t-ready">🚀 Chờ deploy</span></td></tr>
+      <tr><td class="num">3</td><td class="ft"><b>Affiliate khi gói hết hiệu lực / không gia hạn / hạ gói</b> — chuẩn hoá nghiệp vụ theo gói dịch vụ</td><td class="tagc"><span class="tag t-dev">🛠 Dev done</span></td></tr>
+      <tr><td class="num">4</td><td class="ft"><b>Trợ lý AI Affiliate</b></td><td class="tagc"><span class="tag t-test">🧪 Đang test</span></td></tr>
+      <tr><td class="num">5</td><td class="ft"><b>Danh sách hoa hồng trả thưởng</b> trong báo cáo hoa hồng</td><td class="tagc"><span class="tag t-rel">✅ Hoàn thành</span></td></tr>
+      <tr><td class="num">6</td><td class="ft"><b>Chuyển khách hàng sang mạng lưới khác</b></td><td class="tagc"><span class="tag t-wip">🔧 Đang làm</span></td></tr>
+      <tr class="todo-h"><td colspan="3">Todo</td></tr>
+      <tr class="todo"><td class="num">1</td><td class="ft">Deploy đối soát &amp; rút tiền cho <b>toàn bộ shop</b></td><td class="tagc"><span class="tag t-todo">Todo</span></td></tr>
+      <tr class="todo"><td class="num">2</td><td class="ft">Deploy nghiệp vụ affiliate khi hết hạn / hạ gói</td><td class="tagc"><span class="tag t-todo">Todo</span></td></tr>
+      <tr class="todo"><td class="num">3</td><td class="ft">Test xong Trợ lý AI Affiliate trên môi trường test → deploy cho toàn bộ shop</td><td class="tagc"><span class="tag t-todo">Todo</span></td></tr>
+    </tbody></table>
+  </div>
+  <div class="proj">
+    <div class="proj-head"><div class="ico" style="background:#fef3c7">🔗</div><div class="info"><div class="name">Sapo | Haravan — Kéo lead từ nền tảng bán hàng</div><div class="st"><b>Sapo đã release production</b>; Haravan đã duyệt ứng dụng nhưng app CNV chưa lên kho ứng dụng Haravan</div></div><span class="tag t-rel">✅ Sapo release</span></div>
+    <table class="ftbl"><thead><tr><th>#</th><th>Tính năng</th><th style="text-align:right">Trạng thái</th></tr></thead><tbody>
+      <tr><td class="num">1</td><td class="ft"><b>Ghi nhận LEAD từ Sapo về CRM</b>, onboarding shop khi mở app CNV từ Sapo, xuất báo cáo lead trên Connect</td><td class="tagc"><span class="tag t-rel">✅ Release</span></td></tr>
+      <tr><td class="num">2</td><td class="ft"><b>Kéo LEAD từ Haravan về CRM</b> — đã deploy, Haravan đã duyệt ứng dụng; app CNV chưa hiển thị trên Haravan</td><td class="tagc"><span class="tag t-appr">⏳ Chờ lên Haravan</span></td></tr>
+      <tr class="todo-h"><td colspan="3">Todo</td></tr>
+      <tr class="todo"><td class="num">1</td><td class="ft">Anh Phú tiếp tục làm việc với Haravan để đưa app CNV lên → truyền thông</td><td class="tagc"><span class="tag t-todo">Todo</span></td></tr>
+      <tr class="todo"><td class="num">2</td><td class="ft">Đưa app CNV lên <b>Shopify</b> (tuần sau)</td><td class="tagc"><span class="tag t-todo">Todo</span></td></tr>
+    </tbody></table>
+  </div>
+  <div class="proj">
+    <div class="proj-head"><div class="ico" style="background:#ede9fe">💳</div><div class="info"><div class="name">NeoX — Thanh toán thẻ</div><div class="st"><b>Chờ ký hợp đồng</b> — đã dev xong, chuẩn bị sẵn hạ tầng production và tài liệu hướng dẫn shop; chờ anh Khoa ký hợp đồng để deploy và UAT</div></div><span class="tag t-sign">📝 Chờ ký hợp đồng</span></div>
+    <table class="ftbl"><thead><tr><th>#</th><th>Tính năng</th><th style="text-align:right">Trạng thái</th></tr></thead><tbody>
+      <tr><td class="num">1</td><td class="ft"><b>Thanh toán thẻ ATM / VISA / MASTERCARD</b>, lưu thẻ và trả bằng thẻ đã lưu — nghiệm thu tổng</td><td class="tagc"><span class="tag t-sign">📝 Chờ ký hợp đồng</span></td></tr>
+      <tr><td class="num">2</td><td class="ft"><b>Hạ tầng dịch vụ thanh toán trên production</b> (triển khai tự động, cấu hình bảo mật, cơ sở dữ liệu, nhận thông báo kết quả từ NeoX)</td><td class="tagc"><span class="tag t-sign">📝 Chờ ký hợp đồng</span></td></tr>
+      <tr><td class="num">3</td><td class="ft"><b>Hướng dẫn cho shop</b> trên docs.cnvcdp: trang “Thanh toán bằng thẻ” và “Thẻ đã lưu”</td><td class="tagc"><span class="tag t-sign">📝 Chờ ký hợp đồng</span></td></tr>
+      <tr class="todo-h"><td colspan="3">Todo</td></tr>
+      <tr class="todo"><td class="num">1</td><td class="ft">Sau khi ký hợp đồng: deploy production + UAT</td><td class="tagc"><span class="tag t-todo">Todo</span></td></tr>
+      <tr class="todo"><td class="num">2</td><td class="ft">Thông báo phát hành cho shop và CS/Sales</td><td class="tagc"><span class="tag t-todo">Todo</span></td></tr>
+    </tbody></table>
+  </div>
+
+<footer>Nguồn: connect.cnvwork.com — Circle “Sprint 6” (series Technology, 09/11–22/11), lọc dự án NeoX|CNV, Kéo Lead Sapo|Haravan, TECH TEAM (Affiliate), trích xuất 19/11/2026; tuần 23–27/11 và trạng thái các task theo PO cập nhật 27/11/2026. Tiến độ ước tính theo trạng thái: Hoàn thành 100% · Chờ đối tác / Đã test chờ deploy 90% · Dev done / Chờ ký hợp đồng 80% · Đang test 70% · Đang làm 40%.</footer>
+</div>
+
+<script>
+const P = {AFF:{name:'Affiliate',hex:'#1baf7a'}, SAPO:{name:'Sapo|Haravan',hex:'#eda100'}, NeoX:{name:'NeoX|CNV',hex:'#2a78d6'}};
+const ST = {done:{n:'Hoàn thành',c:'#0ca30c',w:100}, appr:{n:'Chờ đối tác (Haravan)',c:'#0891b2',w:90}, ready:{n:'Đã test · chờ deploy',c:'#4f46e5',w:90}, dev:{n:'Dev done · chờ deploy',c:'#2a78d6',w:80}, sign:{n:'Đã dev · chờ ký hợp đồng',c:'#8a5cf6',w:80}, test:{n:'Đang test',c:'#14b8a6',w:70}, wip:{n:'Đang làm',c:'#f97316',w:40}};
+const T = [
+ {p:'NeoX',title:'Thanh toán thẻ (NeoX) — nghiệm thu tổng',s:'sign'},
+ {p:'NeoX',title:'T03 · cnv-payment CI/CD/Helm/Secret/DB/IPN',s:'sign'},
+ {p:'NeoX',title:'T20 · Hướng dẫn shop trên docs.cnvcdp + thông báo phát hành',s:'sign'},
+ {p:'SAPO',title:'Refactor luồng onboarding shop, tạo LEAD và xuất báo cáo trên Connect',s:'done'},
+ {p:'SAPO',title:'Kéo Lead từ Haravan',s:'appr'},
+ {p:'AFF',title:'Tổng hợp issue đối soát - rút tiền',s:'ready'},
+ {p:'AFF',title:'Màn đối soát dùng được cho mọi shop',s:'ready'},
+ {p:'AFF',title:'Nghiệp vụ affiliate khi gói hết hiệu lực / không gia hạn / downgrade',s:'dev'},
+ {p:'AFF',title:'Trợ lý AI Affiliate',s:'test'},
+ {p:'AFF',title:'Thêm danh sách hoa hồng trả thưởng trong báo cáo hoa hồng',s:'done'},
+ {p:'AFF',title:'Chuyển khách hàng sang mạng lưới khác',s:'wip'},
+];
+T.forEach(t=>t.pct=ST[t.s].w);
+const SK=Object.keys(ST);
+const tip=document.getElementById('tip');
+function hover(el,text){el.addEventListener('mousemove',e=>{tip.textContent=text;tip.style.opacity=1;tip.style.left=(e.clientX+12)+'px';tip.style.top=(e.clientY+12)+'px';});el.addEventListener('mouseleave',()=>tip.style.opacity=0);}
+const svg=(w,h)=>{const s=document.createElementNS('http://www.w3.org/2000/svg','svg');s.setAttribute('viewBox',`0 0 ${w} ${h}`);return s;};
+function el(n,a={},txt){const e=document.createElementNS('http://www.w3.org/2000/svg',n);for(const k in a)e.setAttribute(k,a[k]);if(txt!=null)e.textContent=txt;return e;}
+function legend(id,items){const l=document.createElement('div');l.className='legend';l.innerHTML=items.map(i=>`<span><i style="background:${i[1]}"></i>${i[0]}</span>`).join('');document.getElementById(id).appendChild(l);}
+
+// 1. Donut
+(function(){
+  const s=svg(440,210), cx=95,cy=105,r=70,sw=22, C=2*Math.PI*r; let off=0;
+  SK.forEach(k=>{const v=T.filter(t=>t.s===k).length; if(!v)return; const len=v/T.length*C-3;
+    const p=el('circle',{cx,cy,r,fill:'none',stroke:ST[k].c,'stroke-width':sw,'stroke-dasharray':`${len} ${C-len}`,'stroke-dashoffset':-off,transform:`rotate(-90 ${cx} ${cy})`});
+    hover(p,`${ST[k].n}: ${v} task`); s.appendChild(p); off+=v/T.length*C;});
+  const dn=T.filter(t=>t.s==='done').length;
+  s.appendChild(el('text',{x:cx,y:cy-4,'text-anchor':'middle',class:'lbl',style:'font-size:28px'},dn+'/'+T.length));
+  s.appendChild(el('text',{x:cx,y:cy+18,'text-anchor':'middle',class:'mut'},'hoàn thành'));
+  SK.forEach((k,i)=>{const y=26+i*27; s.appendChild(el('rect',{x:190,y:y-10,width:12,height:12,rx:3,fill:ST[k].c})); s.appendChild(el('text',{x:210,y:y,class:'lbl'},T.filter(t=>t.s===k).length)); s.appendChild(el('text',{x:230,y:y},ST[k].n));});
+  document.getElementById('c-donut').appendChild(s);
+})();
+// 2. % by project
+(function(){
+  const s=svg(320,190); let y=16;
+  Object.keys(P).forEach(k=>{const ts=T.filter(t=>t.p===k);const v=Math.round(ts.reduce((a,t)=>a+t.pct,0)/ts.length);const dn=ts.filter(t=>t.s==='done').length;
+    s.appendChild(el('text',{x:0,y:y,class:'lbl'},P[k].name)); s.appendChild(el('text',{x:320,y:y,'text-anchor':'end',class:'lbl'},v+'%'));
+    s.appendChild(el('rect',{x:0,y:y+8,width:320,height:12,rx:4,fill:'var(--grid)'}));
+    const b=el('rect',{x:0,y:y+8,width:3.2*v,height:12,rx:4,fill:P[k].hex});hover(b,`${P[k].name}: ${v}% · ${dn}/${ts.length} task xong`);s.appendChild(b);
+    s.appendChild(el('text',{x:0,y:y+34,class:'mut'},`${dn}/${ts.length} task hoàn thành`)); y+=60;});
+  document.getElementById('c-proj-pct').appendChild(s);
+})();
+// 3. Stacked by project
+(function(){
+  const W=520,H=180,L=130,R=30,top=14,bh=28,gap=16; const s=svg(W,H); const max=7, sc=(W-L-R)/max;
+  for(let v=0;v<=max;v+=1){const x=L+v*sc;s.appendChild(el('line',{x1:x,x2:x,y1:top,y2:H-30,class:'gl'}));s.appendChild(el('text',{x,y:H-14,'text-anchor':'middle',class:'mut'},v));}
+  Object.keys(P).forEach((k,i)=>{const y=top+6+i*(bh+gap); s.appendChild(el('text',{x:L-10,y:y+bh/2+4,'text-anchor':'end',class:'lbl'},P[k].name)); let x=L;
+    SK.forEach(sk=>{const c=T.filter(t=>t.p===k&&t.s===sk).length; if(!c)return; const r=el('rect',{x,y,width:c*sc-2,height:bh,rx:4,fill:ST[sk].c});hover(r,`${P[k].name} · ${ST[sk].n}: ${c}`);s.appendChild(r);
+      if(c*sc>16)s.appendChild(el('text',{x:x+c*sc/2-1,y:y+bh/2+4,'text-anchor':'middle',style:'fill:#fff;font-weight:600'},c)); x+=c*sc;});});
+  s.appendChild(el('line',{x1:L,x2:L,y1:top,y2:H-30,class:'ax'}));
+  document.getElementById('c-proj-stack').appendChild(s); legend('c-proj-stack',SK.map(k=>[ST[k].n,ST[k].c]));
+})();
+</script>
+</body>
+</html>
